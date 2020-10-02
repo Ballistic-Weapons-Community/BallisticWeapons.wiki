@@ -9,10 +9,11 @@
 8. Camping is the primary strategy due to ease of being overwhelmed by fast range spamming enemies, and the game is not equipped to deal with it
 9. Weapons spawn on floor and are not linked to wave or performance, resulting in some lottery
 10. Ammo is plentiful, encouraging spam and allowing unrestricted use of heavier weapons
-11. RPG has cheese strategies (globe, adrenaline generation abilities, etc)
-12. RPG has many autonomous effects which require no or little player interaction (conjuration, turrets, totems, passives on weapons)
-13. RPG encourages spending a long time rolling for optimal enchantments
-14. RPG power curve is so extreme that the game is unplayable for newer players
+11. Infinite carrying capacity without penalty prevents resource depletion
+12. RPG has cheese strategies (globe, adrenaline generation abilities, etc)
+13. RPG has many autonomous effects which require no or little player interaction (conjuration, turrets, totems, passives on weapons)
+14. RPG encourages spending a long time rolling for optimal enchantments
+15. RPG power curve is so extreme that the game is unplayable for newer players
 # How Killing Floor deals with these issues
 1. Enemies have variant gameplay mechanics (Scrake/Fleshpound enrage, Gorefast charge, Clot grab, Siren area denial etc)
 2. Heavy locational damage (generally head), with damage reduction mechanics when using the wrong weapons against certain targets
@@ -24,7 +25,8 @@
 8. Has camping, though displacement from spots forced by Trader mechanic, and strong enemies can be a problem
 9. Weapons in trader, linked to class and performance
 10. Ammo limited by carrying capacity and only replenishable after wave
-11. No RPG cheese
-12. No autonomous effects
-13. No enchantments
-14. Power curve is lower, leveling faster (and skippable) and different difficulty levels exist
+11. Limited carry capacity with penalty
+12. No RPG cheese
+13. No autonomous effects
+14. No enchantments
+15. Power curve is lower, leveling faster (and skippable) and different difficulty levels exist
