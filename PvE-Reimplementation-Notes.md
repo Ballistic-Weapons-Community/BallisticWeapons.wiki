@@ -53,4 +53,4 @@
 ## Health
 * Need to decide on appropriate health regeneration mechanic. Can use out of combat / Ballistic Regeneration, rely on dedicated Medic class, use Stimpacks, etc
 ## Difficulty
-* Players can mapvote different difficulties
+* Players can mapvote different difficulties, which will affect rate of XP
