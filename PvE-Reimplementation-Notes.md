@@ -30,3 +30,27 @@
 13. No autonomous effects
 14. No enchantments
 15. Power curve is lower, leveling faster (and skippable) and different difficulty levels exist
+# Proposal
+## Movement
+* Much slower movement speed than current, but retain stamina mechanic (either for all or for class with modifiers), allowing use of sprint and dodge. No double / dodge jumping. This is likely to be necessary because of some variant attacks
+## Enemies
+* Use monster sets (KF, Doom, Quake, etc) and design unique mechanics around each monster and between monsters, in vein of KF, possibly with reference to the original games. Each game uses a provided monster set throughout the entire game - no mixing during a single game
+* Rework enemies to derive from Ballistic-aware base for locational damage, penetration, damage reduction etc integration, and so that their attacks can be blocked / mitigated by melee weapon block 
+* Keep monster set focused on melee as much as possible
+* However, introduce variant attacks on "special" type monsters designed to break up common strategy (f.ex ground fires, destroyable seeker rockets, pull/push, Baneling/Bloat/Boomer-type, etc)
+## Waves
+* Retain KF wave design, no wave timer - enforced quota such as KF to prevent waiting out the wave timer and killing the ones that have spawned
+* Retain KF monster HP / count scaling with increased playercount, but configure as required for difficulty - this exists already
+* Add "gateway/rift" mechanic - rifts spawn in areas on the map, and will pump out monsters of increasing strength until destroyed. Can be as few as one rift to emulate Trader displacement, or can be something else. Rifts count as part of wave quota and spawn at set points during a wave
+## Inventory
+* Limit effectiveness of ammo pickups
+* Limit number of inventory items carryable at one time
+* Possibly spawn limited time packages across the map to pick up. They will expire or be destroyed by enemies after a fixed period and provide something of use for every player who interacts with them (cash/requisition points/pickups/ammo/etc? TBD)
+* Would need a means of purchasing weapons and possibly discounting as well
+## Progression
+* Gut RPG and use it only to implement class system. Instead of using KF-style limited perk levels with fixed bonuses per level, use multiple lower levels with various individual leveled bonuses (f.ex recoil, mag size, move speed, etc).
+* Removing RPG removes all of its associated cheese
+## Health
+* Need to decide on appropriate health regeneration mechanic. Can use out of combat / Ballistic Regeneration, rely on dedicated Medic class, use Stimpacks, etc
+## Difficulty
+* Players can mapvote different difficulties
