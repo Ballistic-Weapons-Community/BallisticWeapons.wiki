@@ -27,7 +27,7 @@ The following Actor roles are relevant to Ballistic Weapons development:
 
 An Actor which has its Role set to **ROLE_Authority** is considered to be authoritative over its own state, and is permitted to execute any of its member functions. 
 
-Note that while most, if not all, actors on an Unreal dedicated server have the role ROLE_Authority (because the server itself is the ultimate authority over the game), this role is _not exclusive to Actors on the server;_ it is possible for Actors on clients to have the role ROLE_Authority as well, by performing what is known as a _tear off._ We'll look at this later on.
+Note that while most, if not all, actors on an Unreal dedicated server have the role ROLE_Authority (because the server itself is the ultimate authority over the game), this role is _not exclusive to Actors on the server;_ it is possible for Actors on clients to have the role ROLE_Authority as well, either by spawning an Actor on the client, by performing what is known as a _tear off_ on a simulated proxy. We'll look at this later on.
 
 An Actor's RemoteRole should **not** be set to ROLE_Authority in the default properties.
 
@@ -140,6 +140,18 @@ This pattern is used by numerous BallisticWeapons and by BallisticAttachments (t
 ### Do Not Use ".default" To Implement PostNetReceive
 
 Some code performs this check by checking the default value of a replicated variable with its current value, and updating the default if the values differ. **Do not do this,** as the defaults are shared between all instances of the same class, and changing them in this way will cause problems. Always create a shadow variable (for example, OldFireCount for a variable called FireCount) for this purpose.
+
+## Tearing Off
+
+Sometimes, you will want to break the connection between the proxy and authoritative versions of an Actor, and have the proxy Actor become an independent, authoritative Actor on the client. This is useful under the following conditions:
+
+- You wish to replicate an Actor with some initial state, and then have the Actor behave predictably on the client with no further input from the server. A good example of this is with projectiles.
+- You have an Actor which needs to perform some effect when it is destroyed, but the server is destroying the Actor and propagating the destruction even before your destruction code can run on the client. An example of this is guided G5 rockets.
+- An Actor which was previously performing proxy duty has reached a period of its life in which it no longer needs to simulate the server, and should act independently. An example is player pawns, which have their connection broken when the player dies, allowing the client to simulate the ragdoll independently of the server.
+
+Unreal allows you to break the channel between a proxy Actor and its authoritative Actor by setting the variable **bTearOff** to True. At the end of the next network tick, the channel between the client proxy and the authoritative server version is closed, and the proxy acquires ROLE_Authority. The proxy will then be able to call any of its functions, not only simulated ones, and it is the client's responsibility to manage that Actor.
+
+The variable **bNetTemporary**, if set, will cause an Actor to automatically be torn off when initial replication is complete. This is set by default for Ballistic projectiles. If you are creating guided rockets or other projectiles which need to maintain a server connection, set bNetTemporary to False in the default properties.
 
 # Actor Implementations
 
