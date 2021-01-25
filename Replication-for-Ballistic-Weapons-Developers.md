@@ -41,7 +41,7 @@ An Actor can only have this role on networked clients. **ROLE_SimulatedProxy** i
 
 **ROLE_None** means that the Actor is not replicated at all. An Actor will never have this role directly. This role is set as the Actor's RemoteRole to indicate that the Actor is not replicated. 
 
-# Replication in UnrealScript
+# Replication in the UnrealScript Language
 
 As previously mentioned, when sending data between the server and the client, or the client and the server, we use Actor classes. An Actor class contains variables and functions. Using a **replication definition**, we can mark functions and variables that we wish to be sent from the client to the server, or vice versa. We use the replication definition to set conditions under which data and functions can be replicated.
 
@@ -111,7 +111,27 @@ The "if" statement must contain a role comparison and may also contain any other
 
 As an example, the Horn function of Car will be replicated to the server when called on the client, because the client's Role is ROLE_SimulatedProxy, less than ROLE_Authority. However, if Horn() is lost over the network, it will not be resent, so there's no guarantee that the server will execute Horn(). 
 
-# Actor Applications
+## The Importance of PostNetBeginPlay()
+
+The Unreal Engine works by processing state in time intervals called "ticks". When you create an Actor on the server, it is not replicated until the end of the current network tick. This means you have a considerable period of time to change any variables of the Actor before it is replicated to clients. Any variable changes before this **initial replication** comprise what is known as the Actor's **initial state.** Any variable changes after this tick are not part of the initial state.
+
+All Actors have various event functions called at different stages of their lifetime, such as PreBeginPlay, BeginPlay, PostBeginPlay and PostNetBeginPlay. PostBeginPlay and PostNetBeginPlay are very commonly used to set up Actors. The distinction between these two functions becomes important in network play.
+
+When an Actor is replicated to clients, the proxy of the Actor is not immediately initialized with all of the changes from the **initial state**. This may take some time. On clients, **PostBeginPlay** is called when a proxy Actor has been created, but the initial state has not been set, and the Actor might have its default values. **PostNetBeginPlay** is called when the proxy Actor has been updated with its initial state. Be sure not to rely on any data replicated from the server in PostBeginPlay.
+
+## PostNetReceive
+
+When replicating variables, you can request that Unreal generate a notification for you when a network client receives an update. This is called **net notification**. 
+
+If an Actor class has **bNetNotify** set to True, then the function PostNetReceive() will be called whenever a variable receives an update. However, PostNetReceive() provides no information to tell you which variable changed or even how many variables changed. You will have to check every single replicated variable against its last known value in order to determine whether or not it has changed.
+
+While this is clunky, it can be more efficient than using function calls when variables change very frequently. This pattern is used by numerous BallisticWeapons and by BallisticAttachments (the third-person Actors representing a player's weapon), and must be understood.
+
+### Do Not Use ".default" To Implement PostNetReceive
+
+Some code performs this check by checking the default value of a replicated variable with its current value. Do not do this, as the defaults are shared between all instances of the same class, and changing them in this way will cause problems. Always create a shadow variable (for example, OldFireCount for a variable called FireCount) for this purpose.
+
+# Actor Implementations
 
 Because Actors are the only means of transferring data between the server and the client, you will see numerous individual types of replication implemented using them. Some examples of Actor replication implementations include:
 
