@@ -82,9 +82,9 @@ var float      WheelCoefficient;
 
 replication
 {
-reliable if (ROLE == ROLE_Authority)
+reliable if (ROLE == ROLE_Authority) // replicated from actor with ROLE == ROLE_Authority - from the server to the client
     bDriving;
-unreliable if (Role < ROLE_Authority)
+unreliable if (Role < ROLE_Authority) // replicated from actor with Role < ROLE_Authority - from the client to the server
     Horn;
 }
 
@@ -95,7 +95,7 @@ simulated function Horn()
 
 defaultproperties
 {
-   RemoteRole=ROLE_SimulatedProxy
+   RemoteRole=ROLE_SimulatedProxy // this Actor creates a simulated proxy of itself on network clients
 }
 `
 
@@ -105,7 +105,7 @@ The replication block begins with the word "replication", and contains a series 
 
 The "if" statement must contain a role comparison and may also contain any other valid UnrealScript condition. If the statement evaluates to "true", the data is considered valid for replication. 
 
-As an example, the Horn function will be replicated to the server when called on the client, because the client's Role is ROLE_SimulatedProxy, less than ROLE_Authority. However, if Horn() is lost over the network, it will not be resent, so there's no guarantee that the server will execute Horn(). 
+As an example, the Horn function of Car will be replicated to the server when called on the client, because the client's Role is ROLE_SimulatedProxy, less than ROLE_Authority. However, if Horn() is lost over the network, it will not be resent, so there's no guarantee that the server will execute Horn(). 
 
 
 # Actor Applications
