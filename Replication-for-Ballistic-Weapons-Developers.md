@@ -132,7 +132,7 @@ If an Actor class has **bNetNotify** set to True, then the function **PostNetRec
 
 While this pattern is clunky, it has two main advantages:
 
-* Using PostNetReceive rather than replicating functions to the client makes it more difficult to make errors that would affect Instant Action. PostNetReceive is not called in single player due to the lack of replication, whereas functions that would normally be replicated to the client are called directly on the Actor. This requires you to check within certain client-replicated functions that they are being called on a client, and not in single player.
+* Using PostNetReceive rather than replicating functions to the client makes it more difficult to make errors that would affect Instant Action. In single player games, PostNetReceive is not called, as no replication is performed. Conversely, if functions that would normally be replicated to the client are called in single player, they will execute directly. This isn't always desirable, and when it is not, it requires you to check within certain client-replicated functions that they are being called on a client, and not in single player.
 * It can be more efficient than using function calls when variables change very frequently. 
 
 This pattern is used by numerous BallisticWeapons and by BallisticAttachments (the third-person Actors representing a player's weapon), and must be understood.
