@@ -57,17 +57,55 @@ Variable replication, also known as **state synchronization**, is when the engin
 
 **Variable replication only works in one direction.** You cannot replicate variables from client proxy Actors to the authoritative instance of the Actor on the server.
 
-Variable replication is **always reliable.** We'll talk about reliability when we cover the replication definition.
+Variable replication is **always reliable.** This means when a variable is changed on the server, it is guaranteed that the client will eventually receive the latest value of the variable. It is _not_ guaranteed that the client will receive all of the interim states of the variable - only that it will eventually receive the latest one.
 
 ### Function Replication
 
 Function replication, also known as **remote procedure calling**, is when UnrealScript code calls a certain function, and instead of that function being called on the local Actor which exists on the local machine, it is dispatched across the network to be executed on the remote Actor on the remote machine.
 
+**Note that when a function is replicated from one side to the other, it is _not_ called locally.** If an Actor on the server calls some function called Boom(), and that function is marked as replicated to clients, the function is called on the clients, but *not* on the server.
+
 **Function replication is bidirectional, but special rules apply when replicating from the client to the server.** To prevent abuse, only Actors which are owned (either directly or ultimately) by the local player for a client are allowed to replicate functions to the server.
 
-Function replication can be **reliable or unreliable.**
+Function replication can be **reliable or unreliable.** Like variables, reliable functions are guaranteed to be received by the client. If the function call is lost on the network, it will be retried. Unreliable functions, however, offer no such guarantees, and can be lost on the network.
 
-## 
+## Replication Definitions
+
+We mark variables and functions for replication by using a **replication definition.** This is a block, which comes immediately after all variables have been declared in an Actor class, which specifies which variables can be replicated, and under what conditions.
+
+An example Actor with a replication block is below:
+
+`class Car extends Actor;
+
+var bool       bDriving;
+var float      WheelCoefficient;
+
+replication
+{
+reliable if (ROLE == ROLE_Authority)
+    bDriving;
+unreliable if (Role < ROLE_Authority)
+    Horn;
+}
+
+simulated function Horn()
+{
+   Log("Horn!");
+}
+
+defaultproperties
+{
+   RemoteRole=ROLE_SimulatedProxy
+}
+`
+
+The replication block begins with the word "replication", and contains a series of statements of the form "reliable if (_conditions_)" or "unreliable if (_conditions_)" followed by the name of the variable or function to replicate.
+
+**reliable** means that any data will be resent if it is lost on the network. **unreliable** means that no retries will be attempted if data is lost. Note that **unreliable** has no effect when specified for variables.
+
+The "if" statement must contain a role comparison and may also contain any other valid UnrealScript condition. If the statement evaluates to "true", the data is considered valid for replication. 
+
+As an example, the Horn function will be replicated to the server when called on the client, because the client's Role is ROLE_SimulatedProxy, less than ROLE_Authority. However, if Horn() is lost over the network, it will not be resent, so there's no guarantee that the server will execute Horn(). 
 
 
 # Actor Applications
