@@ -128,7 +128,14 @@ When replicating variables, you can request that Unreal generate a notification 
 
 If an Actor class has **bNetNotify** set to True, then the function **PostNetReceive()** will be called whenever a variable receives an update. However, **PostNetReceive()** provides no information to tell you which variable changed or even how many variables changed. You will have to check every single replicated variable against its last known value in order to determine whether or not it has changed.
 
-While this is clunky, it can be more efficient than using function calls when variables change very frequently. This pattern is used by numerous BallisticWeapons and by BallisticAttachments (the third-person Actors representing a player's weapon), and must be understood.
+### Purpose of PostNetReceive()
+
+While this pattern is clunky, it has two main advantages:
+
+* Using PostNetReceive rather than replicating functions to the client makes it more difficult to make errors that would affect Instant Action. PostNetReceive is not called in single player due to the lack of replication, whereas functions that would normally be replicated to the client are called directly on the Actor. This requires you to check within certain client-replicated functions that they are being called on a client, and not in single player.
+* It can be more efficient than using function calls when variables change very frequently. 
+
+This pattern is used by numerous BallisticWeapons and by BallisticAttachments (the third-person Actors representing a player's weapon), and must be understood.
 
 ### Do Not Use ".default" To Implement PostNetReceive
 
