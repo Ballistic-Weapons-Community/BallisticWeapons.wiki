@@ -41,16 +41,49 @@ An Actor can only have this role on networked clients. **ROLE_SimulatedProxy** i
 
 **ROLE_None** means that the Actor is not replicated at all. An Actor will never have this role directly. This role is set as the Actor's RemoteRole to indicate that the Actor is not replicated. 
 
+# Replication Definitions
 
-The concept of 
+As previously mentioned, when sending data between the server and the client, or the client and the server, we use Actor classes. An Actor class contains variables and functions. Using a **replication definition**, we can mark functions and variables that we wish to be sent from the client to the server, or vice versa. We use the replication definition to set conditions under which data and functions can be replicated.
 
-Variables and functions within an Actor can be listed within what is known as a _replication definition._ This definition supplies the engine with information about how and when to transfer data between the server and the client.
+Before exploring replication definitions, we will discuss the types of replication in UnrealScript.
 
-# Types of Replication
+## Types of Replication
 
 Unreal Engine 2 supports two types of replication: variable replication and function replication.
 
-## Variable Replication
-Variable replication
+### Variable Replication
+Variable replication, also known as state synchronization, is when the engine 
 
- 
+# Actor Applications
+
+Because Actors are the only means of transferring data between the server and the client, you will see numerous individual types of replication implemented using them. Some examples of replication patterns include:
+
+* **Proxy:** An Actor class which represents some visible entity on the server, and replicates data from the server to the client in order to update clients of changes to that entity. An example is a replicated enemy player, which receives updates about jumps, move directions, dodging, etc, to simulate the presence of that enemy player on the client.
+
+* **Information:** An Actor class which exists to hold information, and replicates data from the server to the client so that the information is the same between both. An example of this is the PlayerReplicationInfo class, which players have. The game changes variables in the server version of the PlayerReplicationInfo, and they are sent to the client.
+
+* **Transient Setup:** An Actor class which exists only for a short period of time, to perform some setup of an effect on a client, without replicating any data afterwards. In this pattern, we're using replication to create an instance of the class on the clients, and then doing work with that class without relying on any more replication. Examples include the FireControl and AcidControl classes in Ballistic Weapons, which are created, act autonomously on the client, and are then destroyed.
+
+# Actor Relevance
+
+## Overview
+
+Network programming is all about efficiency. Connection bandwidth and download rates are limited, so we wish to send as little data to clients as possible. Games of Unreal can be full of action, and not all of that action will be interesting to the player. Events such as shots, damage, explosions, etc. can happen in places where a player cannot see or hear them, but without a filtering step, the network code would send these events to all of our clients, regardless of whether or not the event was actually relevant to the player at the time. This results in bandwidth wastage.
+
+Unreal deals with this through the concept of **Actor relevance.** The Unreal Engine checks on the server side, based on various factors, whether a particular Actor or event is **relevant** to a particular player's game experience. If it is not, that Actor will not be replicated to the player's client, and any existing proxy representing the Actor will be removed. No data can be sent to the client through that Actor while it is not relevant - as far as that client is concerned, the Actor no longer exists.
+
+For an example of how this works, the Unreal Engine can stop replicating other players based on whether they are in a different zone than the player, or whether they are completely hidden behind geometry and not making any noise. Enemy players thus are replicated and removed repeatedly during a match, and when they are not relevant, we don't receive information about them.
+
+## Why do I need to care about this?
+
+Not understanding that relevance exists can cause problems when you attempt to use Actors for certain purposes. 
+
+For example, you may want to use an Actor to generate an effect which is visible from some distance away, such as a shockwave, a large explosion or a beam shot. However, if the Actor is not relevant to a certain player at the time when you attempt to generate the effect (because it's too far away, behind a wall, etc), no data will be sent, and so no effect will be displayed.
+
+As another example, you may want to use a particular Actor to control the setup of some fires or patches of acid on the ground. However, depending on where you spawn that control Actor (in the void, behind a wall, etc), it may not be relevant at all to most, if not all, of the enemy players, and those players will not see any fires or acid patches if they enter the area. However, they will still take damage, because those Actors still exist on the server - they're just not being replicated.
+
+## The coarse solution
+
+Unreal allows you to override the relevance check in a very coarse manner by setting an Actor property named **bAlwaysRelevant**. While this is set, the Actor is always considered to be relevant, and all of its updates and events will be received and processed. This setting should be used with care. It is necessary for Actors whose purpose is to allow for communication between the server and the client (such as the Actors which are responsible for sending Loadout information to the server and receiving updates back) or to perform setup of effects (such as Fire Controls and Acid Controls), but it should not be set for convenience, as it bypasses network optimizations.
+
+There is another property, called **bOnlyRelevantToOwner**. If this property is set, the Actor will only be considered relevant to, and thus replicated to, the player who owns it. This should also be used for Actors which are used as a communication channel between a client and the server.
