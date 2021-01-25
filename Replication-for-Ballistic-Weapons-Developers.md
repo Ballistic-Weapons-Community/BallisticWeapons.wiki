@@ -35,7 +35,7 @@ An Actor's RemoteRole should **not** be set to ROLE_Authority in the default pro
 
 An Actor can only have this role on networked clients. **ROLE_SimulatedProxy** indicates, as the name implies, that an Actor is a "simulated proxy" of the version of that Actor which exists on the server. This means that it is a client-side representation of its corresponding Actor on the server, and its job is to simulate everything that Actor does that might be relevant to the player, such as taking damage, playing sounds, etc, so that the player perceives the game correctly.
 
-Actors which are simulated proxies are subject to restrictions. They are not permitted to execute any of their member functions unless they are marked with the "simulated" keyword.
+**Actors which are simulated proxies are subject to restrictions.** They are not permitted to execute any of their member functions unless they are marked with the "simulated" keyword.
 
 ### ROLE_None
 
