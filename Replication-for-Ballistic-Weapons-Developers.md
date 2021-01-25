@@ -130,7 +130,7 @@ While this is clunky, it can be more efficient than using function calls when va
 
 ### Do Not Use ".default" To Implement PostNetReceive
 
-Some code performs this check by checking the default value of a replicated variable with its current value. **Do not do this,** as the defaults are shared between all instances of the same class, and changing them in this way will cause problems. Always create a shadow variable (for example, OldFireCount for a variable called FireCount) for this purpose.
+Some code performs this check by checking the default value of a replicated variable with its current value, and updating the default if the values differ. **Do not do this,** as the defaults are shared between all instances of the same class, and changing them in this way will cause problems. Always create a shadow variable (for example, OldFireCount for a variable called FireCount) for this purpose.
 
 # Actor Implementations
 
