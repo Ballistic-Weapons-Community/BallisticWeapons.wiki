@@ -167,17 +167,29 @@ The variable **bNetTemporary**, if set, will cause an Actor to automatically be 
 
 Because Actors are the only means of transferring data between the server and the client, you will see numerous individual types of replication implemented using them. Some examples of Actor replication implementations include:
 
-* **Proxy:** An Actor class which represents some visible entity on the server, and replicates data from the server to the client in order to update clients of changes to that entity. 
+### Proxy
+
+An Actor class which represents some visible entity on the server, and replicates data from the server to the client in order to update clients of changes to that entity. 
 
 An example is a replicated enemy player, which receives updates about jumps, move directions, dodging, etc, to simulate the presence of that enemy player on the client. Proxy is the most common implementation.
 
-* **Information:** An Actor class which exists to hold information, and replicates data from the server to the client so that the information is the same between both. These Actors often have **bAlwaysRelevant** set. The effect of bAlwaysRelevant will be explained later.
+### Independent Simulations
+
+An Actor class with bNetTemporary set, which is replicated to the client with some initial state, and then has its connection to the server immediately broken. 
+
+The main examples of independent simulations are projectiles, but this pattern can also be used to implement various additional concepts, such as explosions at a target point.
+
+### Information 
+
+An Actor class which exists to hold information, and replicates data from the server to the client so that the information is the same between both. These Actors often have **bAlwaysRelevant** set. The effect of bAlwaysRelevant will be explained later.
 
 An example of this is the PlayerReplicationInfo class, which players have, and holds information about score, deaths, kills, etc. The game changes variables in the server version of the PlayerReplicationInfo, and they are sent to the client. The scoreboard can then read the PlayerReplicationInfo for the data.
 
-* **Transient Setup:** An Actor class which exists only for a short period of time, to perform some setup of an effect on a client, without replicating any data afterwards. In this pattern, we're using replication to create an instance of the class on the clients, and then doing work with that class without relying on any more replication. 
+### Transient Setup
 
-Examples include the FireControl and AcidControl classes in Ballistic Weapons, which are created, act autonomously on the client, and are then destroyed.
+An Actor class which exists only for a short period of time, to perform some setup of an effect on a client, either with or without replicating any additional data. In this pattern, we're using replication to create an instance of the class on the clients, and then doing work with that class without relying on any more replication. 
+
+Examples include the FireControl and AcidControl classes in Ballistic Weapons, which are created and used to replicate spawn locations for the fire or acid pools.
 
 # Actor Relevance
 
