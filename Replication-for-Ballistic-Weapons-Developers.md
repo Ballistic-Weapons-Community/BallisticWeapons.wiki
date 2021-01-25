@@ -33,7 +33,7 @@ An Actor's RemoteRole should not be set to ROLE_Authority in the default propert
 
 ### ROLE_SimulatedProxy 
 
-An Actor can only have this role on networked clients. ROLE_SimulatedProxy indicates, as the name implies, that an Actor is a "simulated proxy" of the version of that Actor which exists on the server. This means that its job is to simulate, or replay, for the client, any actions made by, or updates to, its corresponding Actor on the server, which are necessary to make the game look correct to the player.
+An Actor can only have this role on networked clients. ROLE_SimulatedProxy indicates, as the name implies, that an Actor is a "simulated proxy" of the version of that Actor which exists on the server. This means that it is a client-side representation of its corresponding Actor on the server, and its job is to simulate everything that Actor does that might be relevant to the player, such as taking damage, playing sounds, etc, so that the player perceives the game correctly.
 
 Actors which are simulated proxies are subject to restrictions. They are not permitted to execute any of their member functions unless they are marked with the "simulated" keyword.
 
@@ -41,11 +41,10 @@ Actors which are simulated proxies are subject to restrictions. They are not per
 
 This role means that the Actor is not replicated at all. An Actor will never have this role directly. This role is set as the Actor's RemoteRole to indicate that the Actor is not replicated. 
 
+
 The concept of 
 
 Variables and functions within an Actor can be listed within what is known as a _replication definition._ This definition supplies the engine with information about how and when to transfer data between the server and the client.
-
-
 
 # Types of Replication
 
