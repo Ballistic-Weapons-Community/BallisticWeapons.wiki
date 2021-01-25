@@ -79,7 +79,8 @@ We mark variables and functions for replication by using a **replication definit
 
 An example Actor with a replication block is below:
 
-`class Car extends Actor;
+`
+class Car extends Actor;
 
 var bool       bDriving;
 var float      WheelCoefficient;
