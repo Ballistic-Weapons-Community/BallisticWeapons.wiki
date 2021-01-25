@@ -63,7 +63,7 @@ Variable replication is **always reliable.** This means when a variable is chang
 
 Function replication, also known as **remote procedure calling**, is when UnrealScript code calls a certain function, and instead of that function being called on the local Actor which exists on the local machine, it is dispatched across the network to be executed on the remote Actor on the remote machine.
 
-**Note that when a function is replicated from one side to the other, it is _not_ called locally.** If an Actor on the server calls some function called Boom(), and that function is marked as replicated to clients, the function is called on the clients, but *not* on the server.
+**Note that when a function is replicated from one side to the other, it is _not_ called locally.** If an Actor on the server calls some function called **Boom()**, and that function is marked as replicated to clients, the function is called on the clients, but *not* on the server.
 
 **Function replication is bidirectional, but special rules apply when replicating from the client to the server.** To prevent abuse, only Actors which are owned (either directly or ultimately) by the local player for a client are allowed to replicate functions to the server.
 
@@ -104,7 +104,7 @@ defaultproperties
 }
 ```
 
-The replication block begins with the word "replication", and contains a series of statements of the form "reliable if (_conditions_)" or "unreliable if (_conditions_)" followed by the name of the variable or function to replicate.
+The replication block begins with the word "replication", and contains a series of statements of the form **reliable if (_conditions_)** or **unreliable if (_conditions_)** followed by the name of the variable or function to replicate.
 
 **reliable** means that any data will be resent if it is lost on the network. **unreliable** means that no retries will be attempted if data is lost. Note that **unreliable** has no effect when specified for variables.
 
@@ -114,23 +114,23 @@ As an example, the Horn function of Car will be replicated to the server when ca
 
 ## The Importance of PostNetBeginPlay()
 
-The Unreal Engine works by processing state in time intervals called "ticks". When you create an Actor on the server, it is not replicated until the end of the current network tick. This means you have a considerable period of time to change any variables of the Actor before it is replicated to clients. Any variable changes before this **initial replication** comprise what is known as the Actor's **initial state.** Any variable changes after this tick are not part of the initial state.
+The Unreal Engine works by processing state in time intervals called **ticks**. When you create an Actor on the server, **it is not replicated until the end of the current network tick.** This means you have a considerable period of time to change any variables of the Actor before it is replicated to clients. Any variable changes before this **initial replication** comprise what is known as the Actor's **initial state.** Any variable changes after this tick are **not** part of the initial state.
 
-All Actors have various event functions called at different stages of their lifetime, such as PreBeginPlay, BeginPlay, PostBeginPlay and PostNetBeginPlay. PostBeginPlay and PostNetBeginPlay are very commonly used to set up Actors. The distinction between these two functions becomes important in network play.
+All Actors have various event functions called at different stages of their lifetime, such as **PreBeginPlay()**, **BeginPlay()**, **PostBeginPlay()** and **PostNetBeginPlay()**. **PostBeginPlay()** and **PostNetBeginPlay()** are very commonly used to set up Actors. The distinction between these two functions becomes important in network play.
 
-When an Actor is replicated to clients, the proxy of the Actor is not immediately initialized with all of the changes from the **initial state**. This may take some time. On clients, **PostBeginPlay** is called when a proxy Actor has been created, but the initial state has not been set, and the Actor might have its default values. **PostNetBeginPlay** is called when the proxy Actor has been updated with its initial state. Be sure not to rely on any data replicated from the server in PostBeginPlay.
+When an Actor is replicated to clients, the proxy of the Actor is not immediately initialized with all of the changes from the **initial state**. This may take some time. On clients, **PostBeginPlay()** is called when a proxy Actor has been created, but the initial state has **not** been set, and the Actor might have its default values. **PostNetBeginPlay()** is called when the proxy Actor has been updated with its initial state. **Be sure not to rely on any data replicated from the server in PostBeginPlay().**
 
-## PostNetReceive
+## PostNetReceive()
 
 When replicating variables, you can request that Unreal generate a notification for you when a network client receives an update. This is called **net notification**. 
 
-If an Actor class has **bNetNotify** set to True, then the function PostNetReceive() will be called whenever a variable receives an update. However, PostNetReceive() provides no information to tell you which variable changed or even how many variables changed. You will have to check every single replicated variable against its last known value in order to determine whether or not it has changed.
+If an Actor class has **bNetNotify** set to True, then the function **PostNetReceive()** will be called whenever a variable receives an update. However, **PostNetReceive()** provides no information to tell you which variable changed or even how many variables changed. You will have to check every single replicated variable against its last known value in order to determine whether or not it has changed.
 
 While this is clunky, it can be more efficient than using function calls when variables change very frequently. This pattern is used by numerous BallisticWeapons and by BallisticAttachments (the third-person Actors representing a player's weapon), and must be understood.
 
 ### Do Not Use ".default" To Implement PostNetReceive
 
-Some code performs this check by checking the default value of a replicated variable with its current value. Do not do this, as the defaults are shared between all instances of the same class, and changing them in this way will cause problems. Always create a shadow variable (for example, OldFireCount for a variable called FireCount) for this purpose.
+Some code performs this check by checking the default value of a replicated variable with its current value. **Do not do this,** as the defaults are shared between all instances of the same class, and changing them in this way will cause problems. Always create a shadow variable (for example, OldFireCount for a variable called FireCount) for this purpose.
 
 # Actor Implementations
 
@@ -148,7 +148,7 @@ Because Actors are the only means of transferring data between the server and th
 
 Network programming is all about efficiency. Connection bandwidth and download rates are limited, so we wish to send as little data to clients as possible. Games of Unreal can be full of action, and not all of that action will be interesting to the player. Events such as shots, damage, explosions, etc. can happen in places where a player cannot see or hear them, but without a filtering step, the network code would send these events to all of our clients, regardless of whether or not the event was actually relevant to the player at the time. This results in bandwidth wastage.
 
-Unreal deals with this through the concept of **Actor relevance.** The Unreal Engine checks on the server side, based on various factors, whether a particular Actor or event is **relevant** to a particular player's game experience. If it is not, that Actor will not be replicated to the player's client, and any existing proxy representing the Actor will be removed. No data can be sent to the client through that Actor while it is not relevant - as far as that client is concerned, the Actor no longer exists.
+Unreal deals with this through the concept of **Actor relevance.** The Unreal Engine checks on the server side, based on various factors, whether a particular Actor or event is **relevant** to a particular player's game experience. If it is not, that Actor will not be replicated to the player's client, and any existing proxy representing the Actor will be removed. **No data can be sent to the client through that Actor while it is not relevant** - as far as that client is concerned, the Actor no longer exists.
 
 For an example of how this works, the Unreal Engine can stop replicating other players based on whether they are in a different zone than the player, or whether they are completely hidden behind geometry and not making any noise. Enemy players thus are replicated and removed repeatedly during a match, and when they are not relevant, we don't receive information about them.
 
@@ -156,12 +156,12 @@ For an example of how this works, the Unreal Engine can stop replicating other p
 
 Not understanding that relevance exists can cause problems when you attempt to use Actors for certain purposes. 
 
-For example, you may want to use an Actor to generate an effect which is visible from some distance away, such as a shockwave, a large explosion or a beam shot. However, if the Actor is not relevant to a certain player at the time when you attempt to generate the effect (because it's too far away, behind a wall, etc), no data will be sent, and so no effect will be displayed.
+For example, you may want to use an Actor to generate an effect which is visible from some distance away, such as a shockwave, a large explosion or a beam shot. However, if the Actor is not relevant to a certain player at the time when you attempt to generate the effect (because it's too far away, behind a wall, etc), **no data will be sent,** and so no effect will be displayed.
 
 As another example, you may want to use a particular Actor to control the setup of some fires or patches of acid on the ground. However, depending on where you spawn that control Actor (in the void, behind a wall, etc), it may not be relevant at all to most, if not all, of the enemy players, and those players will not see any fires or acid patches if they enter the area. However, they will still take damage, because those Actors still exist on the server - they're just not being replicated.
 
 ## The coarse solution
 
-Unreal allows you to override the relevance check in a very coarse manner by setting an Actor property named **bAlwaysRelevant**. While this is set, the Actor is always considered to be relevant, and all of its updates and events will be received and processed. This setting should be used with care. It is necessary for Actors whose purpose is to allow for communication between the server and the client (such as the Actors which are responsible for sending Loadout information to the server and receiving updates back) or to perform setup of effects (such as Fire Controls and Acid Controls), but it should not be set for convenience, as it bypasses network optimizations.
+Unreal allows you to override the relevance check in a very coarse manner by setting an Actor property named **bAlwaysRelevant**. While this is set, the Actor is always considered to be relevant, and all of its updates and events will be received and processed. **This setting should be used with care.** It is necessary for Actors whose purpose is to allow for communication between the server and the client (such as the Actors which are responsible for sending Loadout information to the server and receiving updates back) or to perform setup of effects (such as Fire Controls and Acid Controls), but it should not be set for convenience, as it bypasses network optimizations.
 
 There is another property, called **bOnlyRelevantToOwner**. If this property is set, the Actor will only be considered relevant to, and thus replicated to, the player who owns it. This should also be used for Actors which are used as a communication channel between a client and the server.
