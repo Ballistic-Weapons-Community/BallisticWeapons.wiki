@@ -4,17 +4,33 @@ This page will serve as an overview of how replication works and what it is for 
 
 The Unreal Engine uses a client-server model for networked play. There is a server, which is the ultimate authority over all game elements and holds the complete state of the game, and there are clients, which hold a partial copy of the game state. For reasons of bandwidth, clients are provided only with the information that they need to _simulate_ the state of the game as it exists on the server. The server receives information from clients which is necessary to process any requested changes in their game state, such as firing a weapon, reloading, or moving. The process of deciding what information should be shared between the server and a client, or a client and the server, and the methods for doing so, are termed **replication.**
 
-# Basic Mechanics
+# Actors
 
-## Actors
+Replication is accomplished in Unreal through the use of Actors, which are a type of Unreal class. The Actor class provides the framework that is necessary for replication. Because of this, only subclasses of Actor can be replicated.
 
-Replication is accomplished in Unreal through the use of Actors, which are a type of Unreal class. Actor provides the framework and variables necessary to implement replication, so only subclasses of Actor can be replicated.
+When an Actor is created on the server, then depending on its configuration, it may be _replicated;_ this means that its initial state is copied to one or more networked clients, and a version of that Actor is created on those clients. The game maintains what is known as a _channel_ between the "authoritative" Actor on the server and the "proxy" Actor on the client(s). This channel is used by the game to send data in both directions. Whether or not this happens, and the rules for the proxy Actor, are both controlled by the concept of **Role.**
 
-### Actor Roles
+## Actor Roles
 
-Every Actor that exists in the game, whether on a client or a server, has a Role. This is an enumerated constant. An Actor's Role determines how it is replicated. The following roles are relevant to Ballistic Weapons development:
+Every Actor that exists in the game, whether on a client or a server, has a Role. This is an enumerated constant. An Actor's Role determines the following:
 
-* **ROLE_Authority:** An Actor which has ROLE_Authority set is considered to be authoritative over its own state. It can make autonomous decisions, run any function and in general, perform whatever action it wishes without restriction or interference. Note that while most, if not all, actors on an Unreal dedicated server have the role ROLE_Authority (because the server itself is the ultimate authority over the game,) this role is _not exclusive to Actors on the server;_ it is possible for Actors on clients to have the role ROLE_Authority as well. We'll look at this later on.
+* Whether or not the Actor is replicated
+* Which functions the Actor is permitted to run
+
+Actors also have a RemoteRole. The Actor's RemoteRole is the role that an Actor will have 
+
+The following roles are relevant to Ballistic Weapons development:
+
+### ROLE_Authority
+
+An Actor which has its Role set to ROLE_Authority is considered to be authoritative over its own state. It can make autonomous decisions, execute any of its member functions and in general, perform whatever action it wishes without restriction or interference. Note that while most, if not all, actors on an Unreal dedicated server have the role ROLE_Authority (because the server itself is the ultimate authority over the game,) this role is _not exclusive to Actors on the server;_ it is possible for Actors on clients to have the role ROLE_Authority as well. We'll look at this later on.
+
+An Actor should never have its RemoteRole set to Authority.
+
+### ROLE_SimulatedProxy 
+This role can only be set on networked clients. An Actor which has ROLE_SimulatedProxy set is, as the name implies, a "simulated proxy" of an Actor which exists on the server. This means that its job is to simulate, or replay, for the client, any actions or updates which are necessary to make the game look correct to the player. Actors which are simulated proxies are subject to restrictions. They are not permitted to execute any of their member functions unless they are marked with the "simulated" keyword.
+
+* **ROLE_None:** This role, when set, means that the Actor is not replicated. An Actor will never have this role directly. This role is set as the Actor's RemoteRole to 
 
 The concept of 
 
