@@ -69,6 +69,10 @@ Function replication, also known as **remote procedure calling**, is when Unreal
 
 Function replication can be **reliable or unreliable.** Like variables, reliable functions are guaranteed to be received by the client. If the function call is lost on the network, it will be retried. Unreliable functions, however, offer no such guarantees, and can be lost on the network.
 
+### Function Replication in Instant Action
+
+In offline games, **all replicated functions are called directly on the local machine.** Certain patterns for replication need to account for this behaviour to avoid duplication bugs.
+
 ## Replication Definitions
 
 We mark variables and functions for replication by using a **replication definition.** This is a block, which comes immediately after all variables have been declared in an Actor class, which specifies which variables can be replicated, and under what conditions.
@@ -107,14 +111,13 @@ The "if" statement must contain a role comparison and may also contain any other
 
 As an example, the Horn function of Car will be replicated to the server when called on the client, because the client's Role is ROLE_SimulatedProxy, less than ROLE_Authority. However, if Horn() is lost over the network, it will not be resent, so there's no guarantee that the server will execute Horn(). 
 
-
 # Actor Applications
 
-Because Actors are the only means of transferring data between the server and the client, you will see numerous individual types of replication implemented using them. Some examples of replication patterns include:
+Because Actors are the only means of transferring data between the server and the client, you will see numerous individual types of replication implemented using them. Some examples of Actor replication implementations include:
 
-* **Proxy:** An Actor class which represents some visible entity on the server, and replicates data from the server to the client in order to update clients of changes to that entity. An example is a replicated enemy player, which receives updates about jumps, move directions, dodging, etc, to simulate the presence of that enemy player on the client.
+* **Proxy:** An Actor class which represents some visible entity on the server, and replicates data from the server to the client in order to update clients of changes to that entity. An example is a replicated enemy player, which receives updates about jumps, move directions, dodging, etc, to simulate the presence of that enemy player on the client. Proxy is the most common implementation.
 
-* **Information:** An Actor class which exists to hold information, and replicates data from the server to the client so that the information is the same between both. An example of this is the PlayerReplicationInfo class, which players have. The game changes variables in the server version of the PlayerReplicationInfo, and they are sent to the client.
+* **Information:** An Actor class which exists to hold information, and replicates data from the server to the client so that the information is the same between both. An example of this is the PlayerReplicationInfo class, which players have, and holds information about score, deaths, kills, etc. The game changes variables in the server version of the PlayerReplicationInfo, and they are sent to the client. The scoreboard can then read the PlayerReplicationInfo for the data.
 
 * **Transient Setup:** An Actor class which exists only for a short period of time, to perform some setup of an effect on a client, without replicating any data afterwards. In this pattern, we're using replication to create an instance of the class on the clients, and then doing work with that class without relying on any more replication. Examples include the FireControl and AcidControl classes in Ballistic Weapons, which are created, act autonomously on the client, and are then destroyed.
 
