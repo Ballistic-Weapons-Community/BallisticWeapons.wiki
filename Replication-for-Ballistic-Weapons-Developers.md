@@ -162,6 +162,8 @@ As another example, you may want to use a particular Actor to control the setup 
 
 ## The coarse solution
 
-Unreal allows you to override the relevance check in a very coarse manner by setting an Actor property named **bAlwaysRelevant**. While this is set, the Actor is always considered to be relevant, and all of its updates and events will be received and processed. **This setting should be used with care.** It is necessary for Actors whose purpose is to allow for communication between the server and the client (such as the Actors which are responsible for sending Loadout information to the server and receiving updates back) or to perform setup of effects (such as Fire Controls and Acid Controls), but it should not be set for convenience, as it bypasses network optimizations.
+Unreal allows you to override the relevance check in a very coarse manner by setting an Actor property named **bAlwaysRelevant**. While this is set, the Actor is always considered to be relevant, and all of its updates and events will be received and processed. 
+
+**This setting should be used with care.** It is necessary for Actors whose purpose is to allow for communication between the server and the client (such as the Actors which are responsible for sending Loadout information to the server and receiving updates back) or to perform setup of effects (such as Fire Controls and Acid Controls), but it should not be set for convenience, as it bypasses network optimizations.
 
 There is another property, called **bOnlyRelevantToOwner**. If this property is set, the Actor will only be considered relevant to, and thus replicated to, the player who owns it. This should also be used for Actors which are used as a communication channel between a client and the server.
