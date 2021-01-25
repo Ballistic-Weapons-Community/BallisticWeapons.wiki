@@ -147,7 +147,7 @@ Sometimes, you will want to break the connection between the proxy and authorita
 
 - You wish to replicate an Actor with some initial state, and then have the Actor behave predictably on the client with no further input from the server. A good example of this is with projectiles.
 - You have an Actor which needs to perform some effect when it is destroyed, but the server is destroying the Actor and propagating the destruction even before your destruction code can run on the client. An example of this is guided G5 rockets.
-- An Actor which was previously performing proxy duty has reached a period of its life in which it no longer needs to simulate the server, and should act independently. An example is player pawns, which have their connection broken when the player dies, allowing the client to simulate the ragdoll independently of the server.
+- An Actor which was previously performing proxy duty has reached a period of its life in which it no longer needs to simulate the authoritative Actor in order to maintain the player's game experience, and should act independently. An example is player pawns, which have their connection broken when the player dies, allowing the client to simulate the ragdoll independently of the server.
 
 Unreal allows you to break the channel between a proxy Actor and its authoritative Actor by setting the variable **bTearOff** to True. At the end of the next network tick, the channel between the client proxy and the authoritative server version is closed, and the proxy acquires ROLE_Authority. The proxy will then be able to call any of its functions, not only simulated ones, and it is the client's responsibility to manage that Actor.
 
