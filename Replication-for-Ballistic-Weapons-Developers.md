@@ -79,7 +79,7 @@ We mark variables and functions for replication by using a **replication definit
 
 An example Actor with a replication block is below:
 
-`
+```
 class Car extends Actor;
 
 var bool       bDriving;
@@ -102,7 +102,7 @@ defaultproperties
 {
    RemoteRole=ROLE_SimulatedProxy // this Actor creates a simulated proxy of itself on network clients
 }
-`
+```
 
 The replication block begins with the word "replication", and contains a series of statements of the form "reliable if (_conditions_)" or "unreliable if (_conditions_)" followed by the name of the variable or function to replicate.
 
