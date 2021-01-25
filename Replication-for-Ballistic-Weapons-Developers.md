@@ -41,7 +41,7 @@ An Actor can only have this role on networked clients. **ROLE_SimulatedProxy** i
 
 **ROLE_None** means that the Actor is not replicated at all. An Actor will never have this role directly. This role is set as the Actor's RemoteRole to indicate that the Actor is not replicated. 
 
-# Replication Definitions
+# Replication in UnrealScript
 
 As previously mentioned, when sending data between the server and the client, or the client and the server, we use Actor classes. An Actor class contains variables and functions. Using a **replication definition**, we can mark functions and variables that we wish to be sent from the client to the server, or vice versa. We use the replication definition to set conditions under which data and functions can be replicated.
 
@@ -52,7 +52,23 @@ Before exploring replication definitions, we will discuss the types of replicati
 Unreal Engine 2 supports two types of replication: variable replication and function replication.
 
 ### Variable Replication
-Variable replication, also known as state synchronization, is when the engine 
+
+Variable replication, also known as **state synchronization**, is when the engine synchronizes the values of an Actor's variables from the authoritative instance of the Actor (the one with ROLE_Authority) to the proxy instances (the ones with ROLE_SimulatedProxy). 
+
+**Variable replication only works in one direction.** You cannot replicate variables from client proxy Actors to the authoritative instance of the Actor on the server.
+
+Variable replication is **always reliable.** We'll talk about reliability when we cover the replication definition.
+
+### Function Replication
+
+Function replication, also known as **remote procedure calling**, is when UnrealScript code calls a certain function, and instead of that function being called on the local Actor which exists on the local machine, it is dispatched across the network to be executed on the remote Actor on the remote machine.
+
+**Function replication is bidirectional, but special rules apply when replicating from the client to the server.** To prevent abuse, only Actors which are owned (either directly or ultimately) by the local player for a client are allowed to replicate functions to the server.
+
+Function replication can be **reliable or unreliable.**
+
+## 
+
 
 # Actor Applications
 
